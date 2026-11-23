@@ -17,6 +17,7 @@ import {
 import ErrorBoundary from "../../Error boundaries/Error boundry.tsx";
 import { useMedia } from "../../context/MediaContext.tsx";
 import { usePlayer } from "../../context/MediaContext.tsx";
+import { parseFileName } from "../../utils/mediaUtils.ts";
 
 
 export default function Bottom() {
@@ -245,6 +246,12 @@ export default function Bottom() {
     <div className="bottom">
       <ErrorBoundary>
         <div className="bottom-mother-container">
+
+          {currentFile && currentMediaType === "audio" && (
+            <div className="now-playing-title" role="status" aria-label="Now playing">
+              {parseFileName(currentFile).song}
+            </div>
+          )}
 
           {playbackError && (
             <div role="alert" style={{ position: "fixed", bottom: "128px", left: "50%", transform: "translateX(-50%)", zIndex: 101, maxWidth: "min(90vw, 700px)", padding: "8px 12px", background: "#fee2e2", color: "#991b1b", border: "1px solid #fecaca", borderRadius: 6, textAlign: "center" }}>

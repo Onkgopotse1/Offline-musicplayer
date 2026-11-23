@@ -339,8 +339,8 @@ describe('useUrlCache', () => {
 
     const createdBlob = vi.mocked(URL.createObjectURL).mock.calls[0]?.[0];
     expect(createdBlob).toBeInstanceOf(Blob);
-    expect(createdBlob?.type).toBe('audio/mpeg');
-    expect(createdBlob?.size).toBe(8);
+    expect((createdBlob as Blob).type).toBe('audio/mpeg');
+    expect((createdBlob as Blob).size).toBe(8);
   });
 
   test('reports invalid stored media data clearly', () => {

@@ -23,7 +23,7 @@ export default function SortDropdown({ value, onChange }: SortDropdownProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listboxId = useId();
   const selectedIndex = Math.max(0, MEDIA_SORT_OPTIONS.findIndex(option => option.value === value));
-  const selectedOption = MEDIA_SORT_OPTIONS[selectedIndex];
+  const selectedOption = MEDIA_SORT_OPTIONS[selectedIndex] ?? MEDIA_SORT_OPTIONS[0]!;
 
   useEffect(() => {
     if (!isOpen) return;

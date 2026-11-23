@@ -24,6 +24,19 @@ place-items: center;
   position: relative;
   }
 
+.now-playing-title {
+  position: absolute;
+  top: 4px;
+  left: 20px;
+  width: min(30vw, 260px);
+  overflow: hidden;
+  color: var(--text-color-primary);
+  font-size: 0.8rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .progressBar {
   width: 90%; /* Widened slightly for Win11 look */
   height: 14px;
