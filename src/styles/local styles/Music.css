@@ -20,7 +20,7 @@
   margin-left: 2%;
   display: grid;
   align-items: center;
-  grid-template-columns: 2fr 4fr 21fr 21fr 21fr 20fr minmax(40px, 9fr);
+  grid-template-columns: 3fr 4fr 20fr 21fr 21fr 20fr minmax(40px, 9fr);
   gap: 4px;
   box-sizing: border-box;
   border-bottom: 1px solid var(--border-color-default);
@@ -46,28 +46,45 @@
   background-color: transparent;
   width: 95%;
   height: 36px;
-  border-radius: 8px;
+  border: none;
+  border-bottom: 1px solid var(--border-muted);
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
   display: grid;
   align-items: center;
-  grid-template-columns: 2fr 4fr 21fr 21fr 21fr 20fr minmax(40px, 9fr);
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 3fr 4fr 20fr 21fr 21fr 20fr minmax(40px, 9fr);
   gap: 5px;
   box-sizing: border-box;
   margin-left: 2%;
-  margin-top: 2px;
-  padding: 0 8px;
-  transition: background-color 0.15s ease;
+  margin-top: 4px;
+  padding: 0 8px 8px;
   cursor: pointer;
 }
 
-.horizontal-divs:hover {
+.horizontal-divs::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0 2px;
+  z-index: -1;
+  background-color: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.horizontal-divs:hover::before {
   background-color: var(--bg-card-hover);
 }
 
 .horizontal-divs > * { min-width: 0; }
 
 .horizontal-divs.playing {
-  background-color: var(--bg-playing-row);
   border-color: var(--border-playing-row);
+}
+
+.horizontal-divs.playing::before {
+  background-color: var(--bg-playing-row);
 }
 
 .horizontal-divs.playing .song-name .text {
