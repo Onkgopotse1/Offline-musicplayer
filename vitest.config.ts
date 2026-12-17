@@ -7,6 +7,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/setupTests.ts',
+    css: { include: /PlayQueue\.css$/ },
     exclude: ['**/node_modules/**', '**/dist/**', 'src/Tests/e2e/**'],
   },
 });
