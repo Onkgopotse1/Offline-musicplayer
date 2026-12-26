@@ -13,10 +13,16 @@ function DurationCell({ duration }: { duration: number | undefined }) {
   return <>{formatDuration(duration)}</>;
 }
 
+function orderStartingWith(ids: string[], startId: string) {
+  const startIndex = ids.indexOf(startId);
+  return startIndex > 0
+    ? [...ids.slice(startIndex), ...ids.slice(0, startIndex)]
+    : ids;
+}
 
 function MyMusic() {
   const { files, setFiles, saveFile, loadFileData } = useMedia();
-  const { currentMediaId, setCurrentMediaId, setIsPlaying, setCurrentMediaType, addToRecent, setQueue } = usePlayer();
+  const { currentMediaId, setCurrentMediaId, setIsPlaying, setCurrentMediaType, addToRecent, setQueue, setManualQueue } = usePlayer();
   
 //sub-menu
 const [sortBy, setSortBy] = useState("date");
@@ -63,6 +69,7 @@ const handleShufflePlay = () => {
 
   const orderedIds = audioFiles.map(f => f.id);
   setQueue(orderedIds);
+  setManualQueue([]);
   setIsShuffle(true);
 
   const randomIndex = Math.floor(Math.random() * orderedIds.length);
@@ -80,12 +87,42 @@ const handleShufflePlay = () => {
       .filter(f => f.type.startsWith("audio/"))
       .map(f => f.id);
 
-      setQueue(orderedIds);
+      setQueue(orderStartingWith(orderedIds, id));
+      setManualQueue([]);
       setCurrentMediaId(id);
       setCurrentMediaType("audio");
       setIsPlaying(true);
       addToRecent(id);
     };
+
+  const playSelectedSongs = () => {
+    const selectedIds = sortFiles(files, sortBy)
+      .filter((file) => file.type.startsWith("audio/") && checkedIds.includes(file.id))
+      .map((file) => file.id);
+    if (selectedIds.length === 0) return;
+
+    const orderedIds = sortFiles(files, sortBy)
+      .filter((file) => file.type.startsWith("audio/"))
+      .map((file) => file.id);
+
+    setQueue(orderStartingWith(orderedIds, selectedIds[0]!));
+    setManualQueue([]);
+    setCurrentMediaId(selectedIds[0]!);
+    setCurrentMediaType("audio");
+    setIsPlaying(true);
+    addToRecent(selectedIds[0]!);
+    setCheckedIds([]);
+  };
+
+  const playSelectedNext = () => {
+    const selectedIds = sortFiles(files, sortBy)
+      .filter((file) => file.type.startsWith("audio/") && checkedIds.includes(file.id))
+      .map((file) => file.id);
+    if (selectedIds.length === 0) return;
+
+    setManualQueue((currentQueue) => [...selectedIds, ...currentQueue]);
+    setCheckedIds([]);
+  };
   
   // handler for checkbox: user check the box then display a second sub-menu
   const toggleCheckbox = (id: string) => {
@@ -130,8 +167,8 @@ const addToPlaylist = (playlistName: string) => {
      <p className="sub-menu-selected-count">
        {checkedIds.length} {checkedIds.length === 1 ? "song" : "songs"} selected
      </p>
-     <button>Play</button>
-     <button>Play next</button>
+     <button type="button" onClick={playSelectedSongs}>Play</button>
+     <button type="button" onClick={playSelectedNext}>Play next</button>
       <div className="sub-menu-sort">
         <span className="sub-menu-sort-label">Add to:</span>
         <div className="sub-menu-select-wrapper">

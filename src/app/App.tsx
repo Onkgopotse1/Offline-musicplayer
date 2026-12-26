@@ -81,6 +81,7 @@ function App() {
   const loading = !loaded;
 
  const [queue, setQueue] = useState<string[]>([]);
+const [manualQueue, setManualQueue] = useState<string[]>([]);
 
 const [isShuffle, setIsShuffle] = useState(false);
 const [isRepeat, setIsRepeat] = useState(false);
@@ -94,7 +95,7 @@ const [isRepeat, setIsRepeat] = useState(false);
       ) : (
 
         <MediaContext.Provider value={{ files, setFiles, saveFile, loadFileData, loadThumbnails, saveThumbnail }}>
-        <PlayerContext.Provider value={{ isShuffle,  setIsShuffle, isRepeat, setIsRepeat, queue, setQueue, currentMediaId, setCurrentMediaId, currentMediaType, setCurrentMediaType, isPlaying, setIsPlaying, videoRef, recentIds, addToRecent }}>
+        <PlayerContext.Provider value={{ isShuffle,  setIsShuffle, isRepeat, setIsRepeat, queue, setQueue, manualQueue, setManualQueue, currentMediaId, setCurrentMediaId, currentMediaType, setCurrentMediaType, isPlaying, setIsPlaying, videoRef, recentIds, addToRecent }}>
 
         <div className="layout">
 

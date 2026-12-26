@@ -44,6 +44,14 @@
   gap: 4px;
 }
 
+.playqueue-section-title {
+  width: 96%;
+  margin: 14px 2% 4px;
+  color: var(--text-color-header);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .playqueue-header,
 .playqueue-row {
   grid-template-columns: 36px minmax(0, 2fr) minmax(0, 1.3fr) minmax(72px, 0.75fr) 64px 36px;

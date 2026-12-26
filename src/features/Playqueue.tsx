@@ -7,6 +7,8 @@ function Playqueue() {
   const {
     queue,
     setQueue,
+    manualQueue,
+    setManualQueue,
     currentMediaId,
     setCurrentMediaId,
     setCurrentMediaType,
@@ -16,19 +18,50 @@ function Playqueue() {
     setIsShuffle,
   } = usePlayer();
 
-  const queuedItems = queue.flatMap((id, index) => {
+  const manualItems = manualQueue.flatMap((id, index) => {
     const file = files.find((item) => item.id === id);
-    return file ? [{ file, index }] : [];
+    return file ? [{ file, index, source: "manual" as const }] : [];
   });
+  const automaticItems = queue.flatMap((id, index) => {
+    const file = files.find((item) => item.id === id);
+    return file ? [{ file, index, source: "automatic" as const }] : [];
+  });
+  const queuedItems = [...manualItems, ...automaticItems];
+  const queueSections = [
+    ...(manualItems.length > 0
+      ? [{ key: "manual", title: "Manually added · plays first", items: manualItems }]
+      : []),
+    ...(automaticItems.length > 0
+      ? [{
+          key: "automatic",
+          title: null,
+          items: automaticItems,
+        }]
+      : []),
+  ];
 
-  const playItem = (id: string, type: string) => {
+  const playItem = (id: string, type: string, source: "manual" | "automatic", index: number) => {
+    if (source === "manual") {
+      setManualQueue((pendingQueue) => pendingQueue.slice(index + 1));
+    } else {
+      setQueue((currentQueue) => {
+        const startIndex = currentQueue.indexOf(id);
+        return startIndex > 0
+          ? [...currentQueue.slice(startIndex), ...currentQueue.slice(0, startIndex)]
+          : currentQueue;
+      });
+    }
     setCurrentMediaId(id);
     setCurrentMediaType(type.startsWith("video/") ? "video" : "audio");
     setIsPlaying(true);
     addToRecent(id);
   };
 
-  const removeItem = (index: number) => {
+  const removeItem = (source: "manual" | "automatic", index: number) => {
+    if (source === "manual") {
+      setManualQueue((currentQueue) => currentQueue.filter((_, itemIndex) => itemIndex !== index));
+      return;
+    }
     setQueue((currentQueue) => currentQueue.filter((_, itemIndex) => itemIndex !== index));
   };
 
@@ -53,10 +86,16 @@ function Playqueue() {
           <button
             type="button"
             className="playqueue-clear-btn"
-            disabled={queue.length === 0}
-            onClick={() => setQueue([])}
+            disabled={manualQueue.length === 0 && queue.length === 0}
+            onClick={() => {
+              if (manualQueue.length > 0) {
+                setManualQueue([]);
+              } else {
+                setQueue([]);
+              }
+            }}
           >
-            Clear queue
+            {manualQueue.length > 0 ? "Clear manual queue" : "Clear queue"}
           </button>
         </div>
       </div>
@@ -72,47 +111,53 @@ function Playqueue() {
               <div className="header-text">Time</div>
               <div></div>
             </div>
-            {queuedItems.map(({ file, index }) => {
-              const { artist, song } = parseFileName(file);
-              const isVideo = file.type.startsWith("video/");
+            {queueSections.map(({ key, title, items }) => (
+              <section className="playqueue-section" key={key}>
+                {title && <h2 className="playqueue-section-title">{title}</h2>}
+                {items.map(({ file, index, source }) => {
+                  const { artist, song } = parseFileName(file);
+                  const isVideo = file.type.startsWith("video/");
+                  const isCurrent = file.id === currentMediaId;
 
-              return (
-                <div
-                  key={`${file.id}-${index}`}
-                  className={`horizontal-divs playqueue-row${file.id === currentMediaId ? " playing" : ""}`}
-                  aria-current={file.id === currentMediaId ? "true" : undefined}
-                >
-                  <div className="play">
-                    <button
-                      type="button"
-                      className="play-buttons"
-                      aria-label={`Play ${song}`}
-                      onClick={() => playItem(file.id, file.type)}
+                  return (
+                    <div
+                      key={`${source}-${file.id}-${index}`}
+                      className={`horizontal-divs playqueue-row${isCurrent ? " playing" : ""}`}
+                      aria-current={isCurrent ? "true" : undefined}
                     >
-                      ▶
-                    </button>
-                  </div>
-                  <div className="song-name">
-                    <p className="text">{song}</p>
-                  </div>
-                  <div className="artist-name">
-                    <p className="text">{artist}</p>
-                  </div>
-                  <div className="playqueue-type">{isVideo ? "Video" : "Audio"}</div>
-                  <div className="time">
-                    <p className="text">{formatDuration(file.duration)}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="playqueue-remove-btn"
-                    aria-label={`Remove ${song} from queue`}
-                    onClick={() => removeItem(index)}
-                  >
-                    ×
-                  </button>
-                </div>
-              );
-            })}
+                      <div className="play">
+                        <button
+                          type="button"
+                          className="play-buttons"
+                          aria-label={`Play ${song}`}
+                          onClick={() => playItem(file.id, file.type, source, index)}
+                        >
+                          ▶
+                        </button>
+                      </div>
+                      <div className="song-name">
+                        <p className="text">{song}</p>
+                      </div>
+                      <div className="artist-name">
+                        <p className="text">{artist}</p>
+                      </div>
+                      <div className="playqueue-type">{isVideo ? "Video" : "Audio"}</div>
+                      <div className="time">
+                        <p className="text">{formatDuration(file.duration)}</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="playqueue-remove-btn"
+                        aria-label={`Remove ${song} from queue`}
+                        onClick={() => removeItem(source, index)}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  );
+                })}
+              </section>
+            ))}
           </>
         ) : (
           <section className="playqueue-empty">

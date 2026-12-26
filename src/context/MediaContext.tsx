@@ -32,6 +32,8 @@ interface PlayerContextType {
   addToRecent: (id: string) => void;
   queue: string[];
   setQueue: React.Dispatch<React.SetStateAction<string[]>>;
+  manualQueue: string[];
+  setManualQueue: React.Dispatch<React.SetStateAction<string[]>>;
   isShuffle: boolean;
   setIsShuffle: React.Dispatch<React.SetStateAction<boolean>>;
   isRepeat: boolean;

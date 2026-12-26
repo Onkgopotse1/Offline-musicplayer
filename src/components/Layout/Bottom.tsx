@@ -30,6 +30,8 @@ export default function Bottom() {
     currentMediaType,
     videoRef,
     queue,          // ← ordered list of IDs set by whichever page is playing
+    manualQueue,
+    setManualQueue,
     isShuffle, 
     setIsShuffle,
     isRepeat,
@@ -115,6 +117,14 @@ export default function Bottom() {
   // list, PlaylistMusic.tsx sets that playlist's sorted list.
   // Bottom.tsx never needs to know which page it is.
   const handleNext = () => {
+    if (manualQueue.length > 0) {
+      const nextId = manualQueue[0]!;
+      setManualQueue((pendingQueue) => pendingQueue.slice(1));
+      setCurrentMediaId(nextId);
+      setIsPlaying(true);
+      return;
+    }
+
     if (!currentMediaId || queue.length === 0) return;
 
     const currentIndex = queue.indexOf(currentMediaId);
@@ -167,7 +177,7 @@ export default function Bottom() {
 
     media.addEventListener("ended", handleEnded);
     return () => media.removeEventListener("ended", handleEnded);
-  }, [currentMediaId, currentMediaType, queue]);
+  }, [currentMediaId, currentMediaType, queue, manualQueue]);
   // queue is in the dep array so handleNext always closes over the latest queue
 
 
