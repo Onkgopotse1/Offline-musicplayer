@@ -18,20 +18,28 @@ place-items: center;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 2px;
   padding: 0 20px;
   box-sizing: border-box;
   position: relative;
   }
 
+.bottom-controls-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+}
+
 .now-playing-title {
-  position: absolute;
-  top: 4px;
-  left: 20px;
-  width: min(30vw, 260px);
+  justify-self: start;
+  width: 100%;
+  min-width: 0;
+  max-width: min(30vw, 260px);
   overflow: hidden;
   color: var(--text-color-primary);
-  font-size: 0.8rem;
+  font-size: clamp(0.6rem, 1.4vw, 0.8rem);
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -106,11 +114,10 @@ place-items: center;
 .middle-playstation {
   width: auto; 
   height: 48px;
-  margin-bottom: 10px;
   display: flex;
   align-items: center;
   gap: 15px; 
-  margin-top: 10px;
+  justify-self: center;
 }
 
 .shuffle-button,
@@ -157,12 +164,10 @@ place-items: center;
 
 /* --- Secondary Controls (Right Aligned) --- */
 .second-playstation {
-  position: absolute;
-  right: 20px;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: 9.2px;
 }
 
 .volume-button,
@@ -191,6 +196,28 @@ place-items: center;
   .minimize-button {
     display: none;
   }
+
+  .bottom-controls-row {
+    position: relative;
+  }
+
+  .volume-slot {
+    position: relative;
+  }
+
+  .volume-wrapper.volume-open {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    z-index: 101;
+    width: max-content;
+    flex-direction: row-reverse;
+    transform: translateY(-50%);
+    padding: 6px;
+    border: 1px solid var(--border-color-default);
+    border-radius: 10px;
+    background-color: var(--bg-core-bottom);
+  }
 }
 
 /* Shuffle/Repeat idle state — muted so the .active state below is visibly different */
@@ -210,6 +237,11 @@ place-items: center;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.volume-slot {
+  display: flex;
+  align-items: center;
 }
 
 .volume-slider {

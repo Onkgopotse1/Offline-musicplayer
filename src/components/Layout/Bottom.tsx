@@ -44,6 +44,38 @@ export default function Bottom() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const volumeCloseTimerRef = useRef<number | null>(null);
+  const volumePointerInsideRef = useRef(false);
+  const volumeDraggingRef = useRef(false);
+
+  const clearVolumeCloseTimer = () => {
+    if (volumeCloseTimerRef.current !== null) {
+      window.clearTimeout(volumeCloseTimerRef.current);
+      volumeCloseTimerRef.current = null;
+    }
+  };
+
+  const scheduleVolumeClose = () => {
+    clearVolumeCloseTimer();
+    if (volumePointerInsideRef.current || volumeDraggingRef.current) return;
+
+    volumeCloseTimerRef.current = window.setTimeout(() => {
+      volumeCloseTimerRef.current = null;
+      setShowVolume(false);
+    }, 3000);
+  };
+
+  const toggleVolume = () => {
+    if (showVolume) {
+      clearVolumeCloseTimer();
+      setShowVolume(false);
+    } else {
+      setShowVolume(true);
+      scheduleVolumeClose();
+    }
+  };
+
+  useEffect(() => () => clearVolumeCloseTimer(), []);
 
   // Keep refs in sync so closures inside useEffect always read the latest value
   const isShuffleRef = useRef(false);
@@ -257,12 +289,6 @@ export default function Bottom() {
       <ErrorBoundary>
         <div className="bottom-mother-container">
 
-          {currentFile && currentMediaType === "audio" && (
-            <div className="now-playing-title" role="status" aria-label="Now playing">
-              {parseFileName(currentFile).song}
-            </div>
-          )}
-
           {playbackError && (
             <div role="alert" style={{ position: "fixed", bottom: "128px", left: "50%", transform: "translateX(-50%)", zIndex: 101, maxWidth: "min(90vw, 700px)", padding: "8px 12px", background: "#fee2e2", color: "#991b1b", border: "1px solid #fecaca", borderRadius: 6, textAlign: "center" }}>
               {playbackError}
@@ -287,67 +313,110 @@ export default function Bottom() {
             style={{ "--progress": `${duration > 0 ? (currentTime / duration) * 100 : 0}%` } as React.CSSProperties}
           />
 
-          {/* Main Controls */}
-          <div className="middle-playstation">
-            <button
-              className={`shuffle-button ${isShuffle ? "active" : ""}`}
-              onClick={() => setIsShuffle((p) => !p)}
+          <div className="bottom-controls-row">
+            <div
+              className="now-playing-title"
+              role="status"
+              aria-label="Now playing"
+              aria-hidden={!currentFile || currentMediaType !== "audio"}
             >
-              <FontAwesomeIcon icon={faShuffle} />
-            </button>
-
-            <button className="backward-fast-button" onClick={handlePrevious}>
-              <FontAwesomeIcon icon={faBackward} />
-            </button>
-
-            <button className="play-button" onClick={togglePlay}>
-              <FontAwesomeIcon icon={isPlaying ? faPause : faPlay} />
-            </button>
-
-            <button className="forward-fast-button" onClick={handleNext}>
-              <FontAwesomeIcon icon={faForward} />
-            </button>
-
-            <button
-              className={`repeat-button ${isRepeat ? "active" : ""}`}
-              onClick={() => setIsRepeat((p) => !p)}
-            >
-              <FontAwesomeIcon icon={faRepeat} />
-            </button>
-          </div>
-
-          {/* Secondary Controls */}
-          <div className="second-playstation">
-            <div className="volume-wrapper">
-              <button
-                className="volume-button"
-                onClick={() => setShowVolume((p) => !p)}
-              >
-                <FontAwesomeIcon icon={faVolumeHigh} />
-              </button>
-              {showVolume && (
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={volume}
-                  onChange={(e) => setVolume(parseFloat(e.target.value))}
-                  className="volume-slider"
-                />
-              )}
+              {currentFile && currentMediaType === "audio" ? parseFileName(currentFile).song : ""}
             </div>
-            <button className="maximize-button"
-             onClick={goFullscreen}
-            >
-              <FontAwesomeIcon icon={faMaximize} />
-            </button>
-            <button className="minimize-button">
-              <FontAwesomeIcon icon={faMinimize} />
-            </button>
-            <button className="threedots-button">
-              <FontAwesomeIcon icon={faEllipsis} />
-            </button>
+
+            {/* Main Controls */}
+            <div className="middle-playstation">
+              <button
+                className={`shuffle-button ${isShuffle ? "active" : ""}`}
+                onClick={() => setIsShuffle((p) => !p)}
+              >
+                <FontAwesomeIcon icon={faShuffle} />
+              </button>
+
+              <button className="backward-fast-button" onClick={handlePrevious}>
+                <FontAwesomeIcon icon={faBackward} />
+              </button>
+
+              <button className="play-button" onClick={togglePlay}>
+                <FontAwesomeIcon icon={isPlaying ? faPause : faPlay} />
+              </button>
+
+              <button className="forward-fast-button" onClick={handleNext}>
+                <FontAwesomeIcon icon={faForward} />
+              </button>
+
+              <button
+                className={`repeat-button ${isRepeat ? "active" : ""}`}
+                onClick={() => setIsRepeat((p) => !p)}
+              >
+                <FontAwesomeIcon icon={faRepeat} />
+              </button>
+            </div>
+
+            {/* Secondary Controls */}
+            <div className="second-playstation">
+              <div className="volume-slot">
+                <div
+                  className={`volume-wrapper ${showVolume ? "volume-open" : ""}`}
+                  onMouseEnter={() => {
+                    volumePointerInsideRef.current = true;
+                    clearVolumeCloseTimer();
+                  }}
+                  onMouseLeave={() => {
+                    volumePointerInsideRef.current = false;
+                    scheduleVolumeClose();
+                  }}
+                >
+                  <button
+                    className="volume-button"
+                    onClick={toggleVolume}
+                  >
+                    <FontAwesomeIcon icon={faVolumeHigh} />
+                  </button>
+                  {showVolume && (
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={volume}
+                      onChange={(e) => setVolume(parseFloat(e.target.value))}
+                      onPointerDown={() => {
+                        volumeDraggingRef.current = true;
+                        clearVolumeCloseTimer();
+                      }}
+                      onPointerUp={() => {
+                        volumeDraggingRef.current = false;
+                        scheduleVolumeClose();
+                      }}
+                      onPointerCancel={() => {
+                        volumeDraggingRef.current = false;
+                        scheduleVolumeClose();
+                      }}
+                      onKeyDown={(event) => {
+                        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) {
+                          clearVolumeCloseTimer();
+                        }
+                      }}
+                      onKeyUp={(event) => {
+                        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) {
+                          scheduleVolumeClose();
+                        }
+                      }}
+                      className="volume-slider"
+                    />
+                  )}
+                </div>
+              </div>
+              <button className="maximize-button" onClick={goFullscreen}>
+                <FontAwesomeIcon icon={faMaximize} />
+              </button>
+              <button className="minimize-button">
+                <FontAwesomeIcon icon={faMinimize} />
+              </button>
+              <button className="threedots-button">
+                <FontAwesomeIcon icon={faEllipsis} />
+              </button>
+            </div>
           </div>
 
         </div>
