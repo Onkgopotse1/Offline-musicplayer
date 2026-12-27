@@ -48,6 +48,8 @@ describe("usePlayer", () => {
       addToRecent: vi.fn(),
       queue: [],
       setQueue: vi.fn(),
+      manualQueue: [],
+      setManualQueue: vi.fn(),
       isShuffle: false,
       setIsShuffle: vi.fn(),
       isRepeat: false,

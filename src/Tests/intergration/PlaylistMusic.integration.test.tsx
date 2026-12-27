@@ -49,7 +49,7 @@ describe("Playlist music integration", () => {
               currentMediaId: null, setCurrentMediaId: vi.fn(), currentMediaType: null,
               setCurrentMediaType: vi.fn(), isPlaying: false, setIsPlaying: vi.fn(),
               videoRef: { current: null }, recentIds: [], addToRecent: vi.fn(), queue: [],
-              setQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
+              setQueue: vi.fn(), manualQueue: [], setManualQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
               setIsRepeat: vi.fn(),
             }}>
               <Routes>
@@ -83,7 +83,7 @@ describe("Playlist music integration", () => {
               currentMediaId: null, setCurrentMediaId: vi.fn(), currentMediaType: null,
               setCurrentMediaType: vi.fn(), isPlaying: false, setIsPlaying: vi.fn(),
               videoRef: { current: null }, recentIds: [], addToRecent: vi.fn(), queue: [],
-              setQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
+              setQueue: vi.fn(), manualQueue: [], setManualQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
               setIsRepeat: vi.fn(),
             }}>
               <Routes>
@@ -115,7 +115,7 @@ describe("Playlist music integration", () => {
               currentMediaId: null, setCurrentMediaId: vi.fn(), currentMediaType: null,
               setCurrentMediaType: vi.fn(), isPlaying: false, setIsPlaying: vi.fn(),
               videoRef: { current: null }, recentIds: [], addToRecent: vi.fn(), queue: [],
-              setQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
+              setQueue: vi.fn(), manualQueue: [], setManualQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
               setIsRepeat: vi.fn(),
             }}>
               <Routes>
@@ -170,6 +170,8 @@ describe("Playlist music integration", () => {
             addToRecent,
             queue: [],
             setQueue,
+            manualQueue: [],
+            setManualQueue: vi.fn(),
             isShuffle: false,
             setIsShuffle: vi.fn(),
             isRepeat: false,

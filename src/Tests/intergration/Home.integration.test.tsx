@@ -33,7 +33,7 @@ describe("Home integration", () => {
           currentMediaId: null, setCurrentMediaId: vi.fn(), currentMediaType: null,
           setCurrentMediaType: vi.fn(), isPlaying: false, setIsPlaying: vi.fn(),
           videoRef: { current: null }, recentIds: [], addToRecent: vi.fn(), queue: [],
-          setQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
+          setQueue: vi.fn(), manualQueue: [], setManualQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
           setIsRepeat: vi.fn(),
         }}>
           <Home />
@@ -58,7 +58,7 @@ describe("Home integration", () => {
             currentMediaId: null, setCurrentMediaId: vi.fn(), currentMediaType: null,
             setCurrentMediaType: vi.fn(), isPlaying: false, setIsPlaying: vi.fn(),
             videoRef: { current: null }, recentIds: ["recent-song"], addToRecent: vi.fn(),
-            queue: [], setQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(),
+            queue: [], setQueue: vi.fn(), manualQueue: [], setManualQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(),
             isRepeat: false, setIsRepeat: vi.fn(),
           }}>
             <Home />
@@ -86,7 +86,7 @@ describe("Home integration", () => {
           currentMediaId: null, setCurrentMediaId, currentMediaType: null,
           setCurrentMediaType, isPlaying: false, setIsPlaying, videoRef: { current: null },
           recentIds: ["missing-song", "recent-song"], addToRecent: vi.fn(), queue: [],
-          setQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
+          setQueue: vi.fn(), manualQueue: [], setManualQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
           setIsRepeat: vi.fn(),
         }}>
           <Home />

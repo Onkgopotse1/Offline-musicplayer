@@ -50,7 +50,8 @@ function renderSidebar(files: StoredFile[], overrides: {
           setIsPlaying: overrides.setIsPlaying ?? vi.fn<Dispatch<SetStateAction<boolean>>>(),
           videoRef: { current: null }, recentIds: [],
           addToRecent: overrides.addToRecent ?? vi.fn<(id: string) => void>(), queue: [],
-          setQueue: overrides.setQueue ?? vi.fn<Dispatch<SetStateAction<string[]>>>(), isShuffle: false,
+          setQueue: overrides.setQueue ?? vi.fn<Dispatch<SetStateAction<string[]>>>(), manualQueue: [],
+          setManualQueue: vi.fn<Dispatch<SetStateAction<string[]>>>(), isShuffle: false,
           setIsShuffle: vi.fn(), isRepeat: false, setIsRepeat: vi.fn(),
         }}>
           <Sidebar {...(overrides.onAudioSearchSelection ? { onAudioSearchSelection: overrides.onAudioSearchSelection } : {})} />

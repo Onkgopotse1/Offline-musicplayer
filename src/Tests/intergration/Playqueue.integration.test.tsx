@@ -28,6 +28,7 @@ function makeFile(
 interface RenderPlayqueueOptions {
   files?: StoredFile[];
   queue?: string[];
+  manualQueue?: string[];
   currentMediaId?: string | null;
   isShuffle?: boolean;
 }
@@ -35,6 +36,7 @@ interface RenderPlayqueueOptions {
 function renderPlayqueue({
   files = [],
   queue: initialQueue = [],
+  manualQueue: initialManualQueue = [],
   currentMediaId = null,
   isShuffle: initialShuffle = false,
 }: RenderPlayqueueOptions = {}) {
@@ -45,6 +47,7 @@ function renderPlayqueue({
 
   function TestProviders() {
     const [queue, setQueue] = useState(initialQueue);
+    const [manualQueue, setManualQueue] = useState(initialManualQueue);
     const [isShuffle, setIsShuffle] = useState(initialShuffle);
 
     return (
@@ -72,6 +75,8 @@ function renderPlayqueue({
               addToRecent,
               queue,
               setQueue,
+              manualQueue,
+              setManualQueue,
               isShuffle,
               setIsShuffle,
               isRepeat: false,
@@ -80,6 +85,7 @@ function renderPlayqueue({
           >
             <Playqueue />
             <output data-testid="queue-state">{JSON.stringify(queue)}</output>
+            <output data-testid="manual-queue-state">{JSON.stringify(manualQueue)}</output>
           </PlayerContext.Provider>
         </MediaContext.Provider>
       </MemoryRouter>
@@ -215,6 +221,27 @@ describe("Playqueue integration", () => {
 
       expect(screen.getByTestId("queue-state")).toHaveTextContent("[]");
       expect(screen.getByRole("heading", { name: "Your queue is empty" })).toBeInTheDocument();
+    });
+
+    it("shows manual tracks before automatic tracks and clearing them preserves autoplay", () => {
+      renderPlayqueue({
+        files: [
+          makeFile("auto-song", "Artist One - Automatic Song.mp3"),
+          makeFile("manual-song", "Artist Two - Manual Song.mp3"),
+        ],
+        queue: ["auto-song"],
+        manualQueue: ["manual-song"],
+      });
+
+      const rows = document.querySelectorAll(".playqueue-row");
+      expect(within(rows[0] as HTMLElement).getByText("Manual Song")).toBeInTheDocument();
+      expect(within(rows[1] as HTMLElement).getByText("Automatic Song")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Clear manual queue" }));
+
+      expect(screen.getByTestId("manual-queue-state")).toHaveTextContent("[]");
+      expect(screen.getByTestId("queue-state")).toHaveTextContent('["auto-song"]');
+      expect(screen.getByText("Automatic Song")).toBeInTheDocument();
     });
   });
 });

@@ -66,6 +66,8 @@ describe("Music integration", () => {
             addToRecent: vi.fn(),
             queue: [],
             setQueue: vi.fn(),
+            manualQueue: [],
+            setManualQueue: vi.fn(),
             isShuffle: false,
             setIsShuffle: vi.fn(),
             isRepeat: false,
@@ -112,6 +114,8 @@ describe("Music integration", () => {
             addToRecent: vi.fn(),
             queue: [],
             setQueue: vi.fn(),
+            manualQueue: [],
+            setManualQueue: vi.fn(),
             isShuffle: false,
             setIsShuffle: vi.fn(),
             isRepeat: false,
@@ -142,7 +146,7 @@ describe("Music integration", () => {
             currentMediaId: null, setCurrentMediaId: vi.fn(), currentMediaType: null,
             setCurrentMediaType: vi.fn(), isPlaying: false, setIsPlaying: vi.fn(),
             videoRef: { current: null }, recentIds: [], addToRecent: vi.fn(), queue: [],
-            setQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
+            setQueue: vi.fn(), manualQueue: [], setManualQueue: vi.fn(), isShuffle: false, setIsShuffle: vi.fn(), isRepeat: false,
             setIsRepeat: vi.fn(),
           }}>
             <Music />
@@ -198,6 +202,8 @@ describe("Music integration", () => {
             addToRecent,
             queue: [],
             setQueue,
+            manualQueue: [],
+            setManualQueue: vi.fn(),
             isShuffle: false,
             setIsShuffle,
             isRepeat: false,
@@ -251,6 +257,8 @@ describe("Music integration", () => {
           addToRecent,
           queue: [],
           setQueue,
+          manualQueue: [],
+          setManualQueue: vi.fn(),
           isShuffle: false,
           setIsShuffle: vi.fn(),
           isRepeat: false,
@@ -266,13 +274,43 @@ describe("Music integration", () => {
 
     const titles = Array.from(container.querySelectorAll(".song-name .text"));
     expect(titles.map(title => title.textContent)).toEqual(["Alpha", "Zebra"]);
-    fireEvent.click(screen.getByText("Alpha").closest(".horizontal-divs")!.querySelector(".play-buttons")!);
+    fireEvent.click(screen.getByText("Zebra").closest(".horizontal-divs")!.querySelector(".play-buttons")!);
 
-    expect(setQueue).toHaveBeenCalledWith(["song-a", "song-z"]);
-    expect(setCurrentMediaId).toHaveBeenCalledWith("song-a");
+    expect(setQueue).toHaveBeenCalledWith(["song-z", "song-a"]);
+    expect(setCurrentMediaId).toHaveBeenCalledWith("song-z");
     expect(setCurrentMediaType).toHaveBeenCalledWith("audio");
     expect(setIsPlaying).toHaveBeenCalledWith(true);
-      expect(addToRecent).toHaveBeenCalledWith("song-a");
+      expect(addToRecent).toHaveBeenCalledWith("song-z");
+    });
+
+    it("adds selected songs to the manual queue in music-list order", () => {
+      const files = [
+        makeAudioFile("song-z", "Artist Z - Zebra.mp3", 1_700_000_000_000),
+        makeAudioFile("song-a", "Artist A - Alpha.mp3", 1_800_000_000_000),
+      ];
+      const setManualQueue = vi.fn();
+      const { container } = render(
+        <MediaContext.Provider value={{
+          files, setFiles: vi.fn(), saveFile: vi.fn(), loadFileData: vi.fn(),
+          loadThumbnails: vi.fn(), saveThumbnail: vi.fn(),
+        }}>
+          <PlayerContext.Provider value={{
+            currentMediaId: null, setCurrentMediaId: vi.fn(), currentMediaType: null,
+            setCurrentMediaType: vi.fn(), isPlaying: false, setIsPlaying: vi.fn(),
+            videoRef: { current: null }, recentIds: [], addToRecent: vi.fn(), queue: [],
+            setQueue: vi.fn(), manualQueue: [], setManualQueue, isShuffle: false,
+            setIsShuffle: vi.fn(), isRepeat: false, setIsRepeat: vi.fn(),
+          }}>
+            <Music />
+          </PlayerContext.Provider>
+        </MediaContext.Provider>
+      );
+
+      fireEvent.click(container.querySelectorAll(".checkbox")[0]!);
+      fireEvent.click(screen.getByRole("button", { name: "Play next" }));
+
+      const addSelected = setManualQueue.mock.calls[0]?.[0] as (queue: string[]) => string[];
+      expect(addSelected([])).toEqual(["song-a"]);
     });
   });
 });
