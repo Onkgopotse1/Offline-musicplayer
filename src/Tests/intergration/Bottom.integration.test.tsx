@@ -33,10 +33,12 @@ function renderBottom(overrides: Partial<{
   isShuffle: boolean;
   isRepeat: boolean;
   queue: string[];
+  manualQueue: string[];
   setCurrentMediaId: React.Dispatch<React.SetStateAction<string | null>>;
   setIsPlaying: React.Dispatch<React.SetStateAction<boolean>>;
   setIsShuffle: React.Dispatch<React.SetStateAction<boolean>>;
   setIsRepeat: React.Dispatch<React.SetStateAction<boolean>>;
+  setManualQueue: React.Dispatch<React.SetStateAction<string[]>>;
 }> = {}) {
   const files = overrides.files ?? [];
   const loadFileData = overrides.loadFileData ?? vi.fn().mockResolvedValue(new Blob());
@@ -46,6 +48,7 @@ function renderBottom(overrides: Partial<{
   const isShuffle = overrides.isShuffle ?? false;
   const isRepeat = overrides.isRepeat ?? false;
   const queue = overrides.queue ?? [];
+  const manualQueue = overrides.manualQueue ?? [];
   const noopSetCurrentMediaId = ((value: React.SetStateAction<string | null>) => value) as React.Dispatch<React.SetStateAction<string | null>>;
   const noopSetIsPlaying = ((value: React.SetStateAction<boolean>) => value) as React.Dispatch<React.SetStateAction<boolean>>;
   const noopSetIsShuffle = ((value: React.SetStateAction<boolean>) => value) as React.Dispatch<React.SetStateAction<boolean>>;
@@ -75,6 +78,8 @@ function renderBottom(overrides: Partial<{
           addToRecent: vi.fn(),
           queue,
           setQueue: vi.fn(),
+          manualQueue,
+          setManualQueue: overrides.setManualQueue ?? vi.fn(),
           isShuffle,
           setIsShuffle: overrides.setIsShuffle ?? noopSetIsShuffle,
           isRepeat,
@@ -177,6 +182,7 @@ describe("Bottom player", () => {
         currentMediaId: "track-1",
         currentMediaType: "audio",
         queue: ["track-1", "track-2"],
+        manualQueue: [],
         setCurrentMediaId,
         setIsPlaying,
       });
@@ -185,6 +191,25 @@ describe("Bottom player", () => {
 
       expect(setCurrentMediaId).toHaveBeenCalledWith("track-2");
       expect(setIsPlaying).toHaveBeenCalledWith(true);
+    });
+
+    it("plays and consumes manual tracks before advancing the automatic queue", () => {
+      const setCurrentMediaId = vi.fn();
+      const setManualQueue = vi.fn();
+      renderBottom({
+        currentMediaId: "track-1",
+        currentMediaType: "audio",
+        queue: ["track-1", "track-2"],
+        manualQueue: ["manual-1", "manual-2"],
+        setCurrentMediaId,
+        setManualQueue,
+      });
+
+      fireEvent.click(document.querySelector(".forward-fast-button") as HTMLButtonElement);
+
+      expect(setCurrentMediaId).toHaveBeenCalledWith("manual-1");
+      const consumeNext = setManualQueue.mock.calls[0]?.[0] as (queue: string[]) => string[];
+      expect(consumeNext(["manual-1", "manual-2"])).toEqual(["manual-2"]);
     });
   });
 });
